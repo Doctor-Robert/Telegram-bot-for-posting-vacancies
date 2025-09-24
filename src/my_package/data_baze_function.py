@@ -19,7 +19,6 @@ def init_db():
             user_id INTEGER,
             content TEXT,
             approval_status TEXT DEFAULT '🕐 На модерации',
-            status TEXT DEFAULT 'user',
             admin_comment TEXT DEFAULT NULL,
             FOREIGN KEY (user_id) REFERENCES users (user_id)
         )
@@ -29,7 +28,6 @@ def init_db():
         CREATE TABLE IF NOT EXISTS subscription (
             user_id INTEGER PRIMARY KEY UNIQUE,
             available_posts INTEGER DEFAULT 0,
-            monthly_subscription_date TEXT,
             FOREIGN KEY (user_id) REFERENCES users (user_id)
         )
     ''')

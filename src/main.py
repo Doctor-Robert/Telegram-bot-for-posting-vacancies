@@ -2,8 +2,10 @@ import telebot
 from my_package import button_functions
 from my_package import texts
 from my_package import data_baze_function
+from my_package import config
+from telebot.types import LabeledPrice, PreCheckoutQuery, SuccessfulPayment
 
-bot = telebot.TeleBot("8473755742:AAGr5q5WhC10kt3hga9q9j8MClpFIyRFZrE")
+bot = telebot.TeleBot(config.BOT_TOKEN)
 
 data_baze_function.init_db()
 
@@ -27,6 +29,25 @@ def start_handler(message):
         text=texts.welcome_text(),
         reply_markup=button_functions.main_menu_buttons(),
     )
+
+    try:
+        # Отправляем счет на оплату
+        bot.send_invoice(
+            chat_id=message.chat.id,
+            title="🦊 Игрушка Лабуба",
+            description="Мягкая игрушка Лабуба высотой 15 см\n\n"
+                        "🎁 В комплекте: сертификат подлинности",
+            invoice_payload="labuba_500_rub",  # Уникальный идентификатор
+            provider_token=config.YOOKASSA_TOKEN,     # Токен ЮKassa
+            currency="RUB",                    # Валюта: рубли
+            prices=[LabeledPrice(label="Лабуба", amount=50000)],  # 500 рублей в копейках
+        )
+    except Exception as e:
+        bot.send_message(
+            message.chat.id,
+            "❌ Ошибка при создании счета. Попробуйте позже."
+        )
+        print(f"Ошибка: {e}")
 
 # Кнопка помощь
 @bot.callback_query_handler(func=lambda call: call.data in ["help"])
@@ -54,12 +75,15 @@ def save_user_post(message):
 
     # Проверка правильности поста
     if user_status.get(user_id) == 'check_the_correctness_post':
+
+        user_status[user_id] = 'None'
+
         post_content = message.text
         text = f"✅ *Предварительный просмотр:*\n\n————————————\n{post_content}\n————————————\n\n*Всё верно?*"
         bot.send_message(chat_id, text, reply_markup=button_functions.right_or_no_button(), parse_mode='Markdown')
 
-# Кнопка выложить пост
-@bot.callback_query_handler(func=lambda call: call.data in ["send_post", "back_to_main_menu"])
+# Кнопка выложить пост и вернуться в меню
+@bot.callback_query_handler(func=lambda call: call.data in ["send_post", "back_to_main_menu", "moderation"])
 def callback_answers(callback):
 
     # Извлекаем идентификаторы
@@ -89,6 +113,17 @@ def callback_answers(callback):
             chat_id=chat_id,
             message_id=message_id,
             text=texts.welcome_text(),
+            reply_markup=button_functions.main_menu_buttons(),
+            parse_mode="Markdown",
+        )
+
+    # Кнопка Да, все верно (оплата)
+    if callback.data == "moderation":
+
+        bot.edit_message_text(
+            chat_id=chat_id,
+            message_id=message_id,
+            text=texts.text_sent_for_moderation(),
             reply_markup=button_functions.main_menu_buttons(),
             parse_mode="Markdown",
         )

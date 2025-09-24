@@ -20,7 +20,7 @@ def back_to_main_menu_button():
 # Кнопки проверки правильности поста
 def right_or_no_button():
     kb = types.InlineKeyboardMarkup()
-    btm1 = types.InlineKeyboardButton(text="✅ ВСЁ ВЕРНО, ОТПРАВИТЬ", callback_data='add_post')
-    btm2 = types.InlineKeyboardButton(text="✏️ РЕДАКТИРОВАТЬ", callback_data='post_a_post')
+    btm1 = types.InlineKeyboardButton(text="✅ ВСЁ ВЕРНО, ОТПРАВИТЬ", callback_data='moderation')
+    btm2 = types.InlineKeyboardButton(text="✏️ РЕДАКТИРОВАТЬ", callback_data='send_post')
     kb.add(btm1, btm2)
     return kb
